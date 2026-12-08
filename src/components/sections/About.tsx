@@ -11,15 +11,18 @@ export function About() {
       id="about"
       aria-labelledby="about-title"
       data-reveal-group
-      className="flex min-h-svh items-center bg-spotlight pt-[calc(var(--navbar-height)+0.5rem)] pb-8"
+      className="flex min-h-svh items-center bg-spotlight pt-[calc(var(--navbar-height)+0.5rem)] pb-8 lg:h-svh lg:items-center-safe lg:overflow-clip lg:pb-0"
     >
       <Container>
         {/*
           From `lg` up this block reproduces the Figma frame: a 1760x920
-          canvas with everything placed in percentages, capped so it always
-          fits the viewport height. Below `lg` it stacks.
+          canvas with everything placed in percentages. As in the design it
+          spans the container, bleeds half a gutter to the left and may run
+          past the bottom of the screen, where the section crops the photo;
+          the height cap keeps the whole heading in view on short screens.
+          Below `lg` it stacks.
         */}
-        <div className="@container relative mx-auto max-w-[calc((100svh-var(--navbar-height))*1.1)] lg:aspect-[1760/920] lg:max-w-[calc((100svh-var(--navbar-height)-2.5rem)*1.913)]">
+        <div className="@container relative mx-auto max-w-[calc((100svh-var(--navbar-height))*1.1)] lg:left-[calc(var(--page-gutter)/-2)] lg:aspect-[1760/920] lg:w-[calc(100%+var(--page-gutter)/2)] lg:max-w-[calc((100svh-var(--navbar-height)-1.5rem)*2.33)]">
           {/* z-30 lifts the heading above the travelling can (z-20). */}
           <h2
             id="about-title"
@@ -52,7 +55,7 @@ export function About() {
               width={1768}
               height={1840}
               alt="Footballer dribbling a ball on a floodlit pitch"
-              sizes="(min-width: 1024px) 46vw, 92vw"
+              sizes="(min-width: 1024px) 50vw, 92vw"
               className="h-auto w-full"
             />
           </div>
