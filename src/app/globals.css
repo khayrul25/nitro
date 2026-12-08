@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sakana), var(--font-outfit), sans-serif;
+}
+
+@theme {
+  --color-primary: #e0e600;
+  --color-primary-dim: #a8ac00;
+  --color-ink: #050505;
+  --color-muted: #a3a3a3;
+
+  --animate-fade-up: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+:root {
+  /* Figma frame is 1920px wide with a 1760px container (80px gutters). */
+  --page-max: 120rem;
+  --page-gutter: clamp(1.25rem, 4.1667vw, 5rem);
+  --navbar-height: clamp(4.5rem, 5.625vw, 6.75rem);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: #fff;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: #000;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* Page container: 1760px of content inside a 1920px frame, fluid gutters below. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--page-max);
+  padding-inline: var(--page-gutter);
+}
+
+/* Soft spotlight behind every section, as in the design. */
+@utility bg-spotlight {
+  background-color: var(--color-ink);
+  background-image: radial-gradient(
+    ellipse 65% 60% at 50% 50%,
+    #1c1c1c 0%,
+    #0b0b0b 55%,
+    #030303 100%
+  );
+}
