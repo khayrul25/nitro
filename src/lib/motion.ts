@@ -11,3 +11,9 @@ export const lerp = (from: number, to: number, t: number): number =>
 /** Symmetric ease-in-out (quadratic). */
 export const easeInOut = (t: number): number =>
   t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+/** Hermite ease of `t`, clamped to 0..1; flat at both ends. */
+export const smoothstep = (t: number): number => {
+  const x = clamp01(t);
+  return x * x * (3 - 2 * x);
+};

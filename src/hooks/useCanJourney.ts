@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+import { type CanRoll, createCanRoll, type RollRegion } from "@/lib/canRoll";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import {
   clamp01,
@@ -7,16 +8,31 @@ import {
   easeInOut,
   lerp,
   MOTION_OK,
+  smoothstep,
 } from "@/lib/motion";
 import type { CanSlotName } from "@/types";
 
 /** The order in which the can visits the sections. */
 const JOURNEY: readonly CanSlotName[] = ["hero", "about", "products"];
 
-/** Full turns of the label between the hero and the about section. */
-const LABEL_TURNS = 2;
-/** Share of a leg over which the rolling label fades in and out. */
-const LABEL_FADE = 0.04;
+/**
+ * Full turns of the can about its own axis between the hero and the about
+ * section. The label repeats every half turn, so it passes twice per turn.
+ */
+const ROLL_TURNS = 1;
+/** Share of the leg over which the rolling canvas fades in and out. */
+const ROLL_FADE = 0.04;
+/**
+ * Share of the turn over which the label eases from its true width (which
+ * matches the still can) to the widened print, so the hand-over is seamless.
+ */
+const ROLL_WIDEN = 0.2;
+/**
+ * The part of the green can render that turns: from just below the lid's
+ * rim to just above the base (fractions of the image height, measured from
+ * the render's silhouette). Lid and base look the same at any angle.
+ */
+const ROLL_REGION: RollRegion = { top: 0.147, bottom: 0.95, feather: 0.012 };
 /** How far (as a share of the gap) a scroll must go before it snaps onward. */
 const SNAP_COMMIT = 0.08;
 
@@ -86,15 +102,12 @@ export function useCanJourney(
         (context) => {
           const stage = stageRef.current;
           const can = canRef.current;
-          const label = (part: string) =>
-            can?.querySelector<HTMLElement>(`[data-can-label="${part}"]`);
-          const labelWindow = label("window");
-          const labelFront = label("front");
-          const labelBack = label("back");
+          const rollCanvas = can?.querySelector<HTMLCanvasElement>(
+            "canvas[data-can-roll]",
+          );
+          const canImage = can?.querySelector<HTMLImageElement>("img");
           if (!context.conditions?.motion) return;
-          if (!stage || !can || !labelWindow || !labelFront || !labelBack) {
-            return;
-          }
+          if (!stage || !can || !rollCanvas || !canImage) return;
 
           const slots = JOURNEY.map((name) =>
             stage.querySelector<HTMLElement>(`[data-can-slot="${name}"]`),
@@ -108,6 +121,18 @@ export function useCanJourney(
           let snapPoints: number[] = [];
           // Smoothed progress of each leg, driven by the scrubbed tweens.
           const smooth = { toAbout: 0, toProducts: 0 };
+
+          // The renderer is created asynchronously (it waits for the image).
+          // Until then, or without WebGL, the can just doesn't roll.
+          let roll: CanRoll | null = null;
+          let disposed = false;
+          void createCanRoll(rollCanvas, canImage, ROLL_REGION).then(
+            (created) => {
+              if (disposed) return created?.dispose();
+              roll = created;
+              update();
+            },
+          );
 
           const legOptions = (trigger: HTMLElement): ScrollTrigger.Vars => ({
             trigger,
@@ -138,6 +163,7 @@ export function useCanJourney(
             // so it is never an upscaled, blurry bitmap.
             baseLength = Math.max(...poses.map((pose) => pose.length));
             can!.style.height = `${baseLength}px`;
+            roll?.resize(can!.offsetWidth, can!.offsetHeight);
 
             const viewport = window.innerHeight;
             const fitsViewport = (sections as HTMLElement[]).every(
@@ -180,15 +206,17 @@ export function useCanJourney(
               `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) ` +
               `rotate(${rotation}deg) scale(${length / baseLength})`;
 
-            // Label roll: the two copies sit one window-width apart and
-            // slide together, so one leaves as the other arrives.
+            // The can turns about its own axis on the way to the about
+            // section. At rest the canvas is hidden and the plain image shows.
             const leg = smooth.toAbout;
-            const turn = (easeA * LABEL_TURNS) % 1;
-            labelWindow!.style.opacity = String(
-              clamp01(Math.min(leg, 1 - leg) / LABEL_FADE),
-            );
-            labelFront!.style.transform = `translate3d(${-turn * 100}%, 0, 0)`;
-            labelBack!.style.transform = `translate3d(${(1 - turn) * 100}%, 0, 0)`;
+            const rollOpacity = roll
+              ? clamp01(Math.min(leg, 1 - leg) / ROLL_FADE)
+              : 0;
+            rollCanvas!.style.opacity = String(rollOpacity);
+            if (rollOpacity > 0) {
+              const widen = smoothstep(Math.min(easeA, 1 - easeA) / ROLL_WIDEN);
+              roll!.draw(easeA * ROLL_TURNS * Math.PI * 2, widen);
+            }
           }
 
           function update() {
@@ -243,7 +271,9 @@ export function useCanJourney(
             delete stage.dataset.journey;
             can.style.transform = "";
             can.style.height = "";
-            labelWindow.style.opacity = "";
+            rollCanvas.style.opacity = "";
+            disposed = true;
+            roll?.dispose();
           };
         },
       );

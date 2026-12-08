@@ -44,13 +44,13 @@ Sections are server components. Only `ScrollStage` (scrolling and animation) and
 
 ## How the animation works
 
-**Why GSAP and not three.js.** The can artwork is a set of flat renders with baked lighting, and four of the five cans only ever appear flat. A real 3D can would need a wrap-around label texture that does not exist and would not match the others. GSAP animates only `transform` and `opacity`, which the browser composites without layout work, so it stays smooth on phones.
+**Why GSAP and not three.js.** The can artwork is a set of flat renders with baked lighting, and four of the five cans only ever appear flat. A modelled 3D can would need a wrap-around label texture that does not exist and would not match the others; the one turn that needs depth is done with a small shader instead (see Label roll). GSAP animates only `transform` and `opacity`, which the browser composites without layout work, so it stays smooth on phones.
 
 **Slots.** Each section contains a `CanSlot`: an ordinary element, sized and placed with responsive Tailwind classes, that marks where the can sits there. `useCanJourney` measures the slots and moves the single `TravellingCan` between them. No pixel positions live in JavaScript, so changing the layout in CSS changes the animation path, and the path is re-measured on resize.
 
 **Scroll link.** Each leg of the journey (hero to about, about to products) has its own ScrollTrigger. The can's position follows the scroll exactly, which keeps it steady in the viewport while the page moves behind it. Its size, rotation and label roll use a smoothed, eased copy of the same progress.
 
-**Label roll.** Between the hero and the about section the label turns twice around the can. Two copies of the label slide sideways inside a clipped window over the can body and wrap around, while the lid, base and shadow stay still.
+**Label roll.** Between the hero and the about section the can turns once around its own axis. A small WebGL shader (`lib/canRoll.ts`, no three.js) treats the can as a cylinder. It reads each row's radius from the render's silhouette, works out which point of the surface faces each pixel at the current angle, and samples that point from the front view. The label therefore curves and foreshortens like a real can, and the baked highlight stays fixed while the label passes under it. The render only shows the front of the label, so the shader prints it twice around the can, joining the copies in the plain black body where no seam shows. The label starts and ends the turn at its true width and only widens mid-turn, so the hand-over between the still image and the turning can is invisible. Without WebGL the can simply does not turn.
 
 **Smooth scrolling.** `useSmoothScroll` wraps the page in GSAP ScrollSmoother, so wheel and trackpad scrolling glide instead of stepping. The real scroll position still moves normally, so the scrollbar, keyboard and anchor links keep working; in-page links are routed through the smoother so they glide too. Phones and tablets keep their native momentum scrolling.
 
