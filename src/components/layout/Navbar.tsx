@@ -1,3 +1,4 @@
+import { CartButton } from "@/components/cart/CartButton";
 import { Container } from "@/components/layout/Container";
 import { HeaderShell } from "@/components/layout/HeaderShell";
 import { MobileMenu } from "@/components/layout/MobileMenu";
@@ -18,11 +19,15 @@ export function Navbar() {
           <NavLinks items={NAV_ITEMS} variant="desktop" />
         </nav>
 
-        <ButtonLink href="#shop" className="hidden lg:inline-flex">
-          Buy Now
-        </ButtonLink>
-
-        <MobileMenu items={NAV_ITEMS} />
+        {/* On desktop the cart sits beside "Buy Now" without taking layout
+            space, so the links stay where the design puts them. */}
+        <div className="relative flex items-center gap-1">
+          <CartButton className="lg:absolute lg:right-full lg:mr-4" />
+          <ButtonLink href="#shop" className="hidden lg:inline-flex">
+            Buy Now
+          </ButtonLink>
+          <MobileMenu items={NAV_ITEMS} />
+        </div>
       </Container>
     </HeaderShell>
   );

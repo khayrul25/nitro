@@ -2,7 +2,9 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { CanSlot } from "@/components/can/CanSlot";
+import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { cn } from "@/lib/cn";
+import { formatPrice } from "@/lib/format";
 import type { CanImageAsset, Product, ProductSize } from "@/types";
 
 /**
@@ -40,10 +42,8 @@ function renderBoxStyle({ body }: CanImageAsset): CSSProperties {
   };
 }
 
-const formatPrice = (price: number): string => `${price.toFixed(2)} $`;
-
 export function ProductCard({ product }: { product: Product }) {
-  const { name, tagline, price, image, size, featured = false } = product;
+  const { id, name, tagline, price, image, size, featured = false } = product;
 
   return (
     <li
@@ -116,14 +116,19 @@ export function ProductCard({ product }: { product: Product }) {
           {name}
         </h3>
         <p className="text-sm text-muted xl:text-base">{tagline}</p>
-        <p
-          className={cn(
-            "mt-1 font-semibold xl:mt-2 xl:text-2xl",
-            featured ? "text-xl sm:text-2xl" : "text-base sm:text-lg",
-          )}
-        >
-          {formatPrice(price)}
-        </p>
+        {/* The button is no taller than the price line, so adding it does
+            not change the card's height (the shop must fit one screen). */}
+        <div className="mt-1 flex items-center justify-center gap-2.5 xl:mt-2">
+          <p
+            className={cn(
+              "font-semibold xl:text-2xl",
+              featured ? "text-xl sm:text-2xl" : "text-base sm:text-lg",
+            )}
+          >
+            {formatPrice(price)}
+          </p>
+          <AddToCartButton productId={id} productName={name} />
+        </div>
       </div>
     </li>
   );
