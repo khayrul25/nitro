@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { NavLinks } from "@/components/layout/NavLinks";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import type { NavItem } from "@/types";
@@ -85,19 +86,11 @@ export function MobileMenu({ items }: MobileMenuProps) {
         )}
       >
         <nav aria-label="Mobile">
-          <ul className="flex flex-col items-center gap-7">
-            {items.map(({ label, href }) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  onClick={() => setOpen(false)}
-                  className="font-display text-3xl uppercase transition-colors hover:text-primary"
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <NavLinks
+            items={items}
+            variant="mobile"
+            onNavigate={() => setOpen(false)}
+          />
         </nav>
         <ButtonLink href="#shop" onClick={() => setOpen(false)}>
           Buy Now
