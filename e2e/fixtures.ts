@@ -1,4 +1,9 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 interface Fixtures {
   /** Console errors a test expects, such as the 404 of a missing page. */
@@ -43,6 +48,25 @@ export async function waitForJourney(page: Page): Promise<void> {
   );
 }
 
+/**
+ * Waits until React has hydrated the elements, i.e. attached their event
+ * handlers. The HTML arrives first, so a click before hydration is lost.
+ * React stores a node's props on a `__reactProps$<id>` key once hydrated.
+ */
+export async function waitForHydration(locator: Locator): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        locator.evaluateAll((elements) =>
+          elements.every((element) =>
+            Object.keys(element).some((key) => key.startsWith("__reactProps")),
+          ),
+        ),
+      { message: "elements hydrated", timeout: 15_000 },
+    )
+    .toBe(true);
+}
+
 /** Document position of an element, unaffected by ScrollSmoother transforms. */
 export function sectionTop(page: Page, id: string): Promise<number> {
   return page.evaluate((id) => {
@@ -58,9 +82,24 @@ export function sectionTop(page: Page, id: string): Promise<number> {
   }, id);
 }
 
+/**
+ * Scrolls a section to the top of the screen and waits until it is there.
+ * ScrollSmoother eases the content after the scroll position changes, so
+ * clicking straight away could aim at an element that is still moving.
+ */
 export async function scrollToSection(page: Page, id: string): Promise<void> {
   const top = await sectionTop(page, id);
   await page.evaluate((y) => window.scrollTo(0, y), top);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          (id) => document.getElementById(id)!.getBoundingClientRect().top,
+          id,
+        ),
+      { message: `#${id} settled at the top of the screen`, timeout: 6_000 },
+    )
+    .toBeCloseTo(0, 0);
 }
 
 /** Largest gap in px between the travelling can's box and a slot's box. */

@@ -1,6 +1,8 @@
-import { expect, scrollToSection, test, waitForJourney } from "./fixtures";
+import { expect, scrollToSection, test, waitForHydration } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 } });
+// These tests are about the cart, not motion: reduced motion turns off the
+// smooth scrolling and reveals, so nothing moves under a click.
+test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
 
 // The cart does not need images, so pages count as ready at DOMContentLoaded.
 const ready = { waitUntil: "domcontentloaded" } as const;
@@ -9,8 +11,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/", ready);
   await page.evaluate(() => localStorage.clear());
   await page.reload(ready);
-  await waitForJourney(page);
   await scrollToSection(page, "shop");
+  // The cart controls live in separately hydrated parts of the page.
+  await waitForHydration(page.locator('button[aria-label$="to cart"]'));
+  await waitForHydration(page.getByRole("button", { name: /^Cart,/ }));
 });
 
 test("adding cans updates the badge and confirms each one", async ({
