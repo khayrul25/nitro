@@ -15,13 +15,13 @@ const MAX_QUANTITY = 99;
 
 type Quantities = Readonly<Record<string, number>>;
 
-export interface CartState {
+interface CartState {
   quantities: Quantities;
   /** The last product added, for the confirmation message. */
   lastAdded: { id: string; at: number } | null;
 }
 
-export interface CartLine {
+interface CartLine {
   product: Product;
   quantity: number;
 }
