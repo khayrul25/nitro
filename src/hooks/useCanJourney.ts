@@ -210,10 +210,11 @@ export function useCanJourney(
 
             // The can turns about its own axis on the way to the about
             // section. At rest the canvas is hidden and the plain image shows.
+            // The smoothed progress only approaches 0 and 1, so anything
+            // below a hundredth counts as at rest: no needless WebGL draws.
             const leg = smooth.toAbout;
-            const rollOpacity = roll
-              ? clamp01(Math.min(leg, 1 - leg) / ROLL_FADE)
-              : 0;
+            const fade = clamp01(Math.min(leg, 1 - leg) / ROLL_FADE);
+            const rollOpacity = roll && fade >= 0.01 ? fade : 0;
             rollCanvas!.style.opacity = String(rollOpacity);
             if (rollOpacity > 0) {
               const widen = smoothstep(Math.min(easeA, 1 - easeA) / ROLL_WIDEN);
@@ -242,15 +243,18 @@ export function useCanJourney(
           // The smoother then eases the page there like any other scroll.
           // (ScrollTrigger's own `snap` tweens the scroll position directly,
           // which fights ScrollSmoother and can leave the page frozen.)
+          //
+          // Direction comes from the real scroll position, which follows the
+          // user's input at once. ScrollTrigger sees the smoothed position,
+          // which can still be easing down after the user has turned back up.
           let direction = 1;
-          const directionTracker = ScrollTrigger.create({
-            trigger: stage,
-            start: "top top",
-            end: "bottom bottom",
-            onUpdate: (self) => {
-              direction = self.direction;
-            },
-          });
+          let lastScrollY = window.scrollY;
+          const trackDirection = () => {
+            const delta = window.scrollY - lastScrollY;
+            if (delta !== 0) direction = Math.sign(delta);
+            lastScrollY = window.scrollY;
+          };
+          window.addEventListener("scroll", trackDirection, { passive: true });
           const snapToSection = () => {
             const target = nearestSnapPoint(
               snapPoints,
@@ -268,7 +272,7 @@ export function useCanJourney(
           return () => {
             ScrollTrigger.removeEventListener("refresh", update);
             ScrollTrigger.removeEventListener("scrollEnd", snapToSection);
-            directionTracker.kill();
+            window.removeEventListener("scroll", trackDirection);
             observer.disconnect();
             delete stage.dataset.journey;
             can.style.transform = "";

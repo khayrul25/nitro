@@ -41,7 +41,11 @@ export function CartButton({ className }: CartButtonProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={count > 0 ? `Cart, ${count} items` : "Cart, empty"}
+        aria-label={
+          count > 0
+            ? `Cart, ${count} ${count === 1 ? "item" : "items"}`
+            : "Cart, empty"
+        }
         aria-haspopup="dialog"
         className={cn(
           "relative flex size-11 items-center justify-center transition-colors hover:text-primary",
