@@ -51,7 +51,11 @@ export function ScrollStage({ children, after, footer }: ScrollStageProps) {
     <div ref={wrapperRef}>
       <div ref={contentRef}>
         <main>
-          <div ref={stageRef} className="group/stage relative overflow-clip">
+          <div
+            ref={stageRef}
+            data-can-stage
+            className="group/stage relative overflow-clip"
+          >
             {children}
             <TravellingCan ref={canRef} />
           </div>

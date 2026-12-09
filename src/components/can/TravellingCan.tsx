@@ -16,6 +16,7 @@ export function TravellingCan({ ref }: { ref: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
+      data-travelling-can
       aria-hidden="true"
       className="pointer-events-none invisible absolute top-0 left-0 z-20 aspect-979/2469 will-change-transform group-data-[journey=on]/stage:visible"
     >
