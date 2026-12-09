@@ -39,7 +39,8 @@ const SNAP_COMMIT = 0.08;
 /**
  * The section to settle on after a scroll stops: the next one in the
  * direction of travel once the scroll has gone a little way past a section,
- * so a short flick is enough to move on, like the prototype.
+ * so a short flick is enough to move on, like the prototype. Returns null
+ * when there is nothing to snap to, including anywhere past the last point.
  */
 function nearestSnapPoint(
   points: readonly number[],
@@ -48,7 +49,8 @@ function nearestSnapPoint(
 ): number | null {
   if (points.length < 2) return null;
   const upperIndex = points.findIndex((point) => point >= scrollY - 1);
-  if (upperIndex === -1) return points[points.length - 1]!;
+  // Below the last section the page scrolls freely.
+  if (upperIndex === -1) return null;
   if (upperIndex === 0) return points[0]!;
   const lower = points[upperIndex - 1]!;
   const upper = points[upperIndex]!;
