@@ -6,6 +6,7 @@ import { Gallery } from "@/components/sections/Gallery";
 import { Hero } from "@/components/sections/Hero";
 import { Marquee } from "@/components/sections/Marquee";
 import { Products } from "@/components/sections/Products";
+import { ProductJsonLd } from "@/components/seo/ProductJsonLd";
 
 export default function HomePage() {
   return (
@@ -24,6 +25,7 @@ export default function HomePage() {
         <About />
         <Products />
       </ScrollStage>
+      <ProductJsonLd />
     </>
   );
 }

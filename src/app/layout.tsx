@@ -3,6 +3,8 @@ import { Outfit } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+
 import "./globals.css";
 
 const outfit = Outfit({
@@ -18,17 +20,23 @@ const sakana = localFont({
   display: "swap",
 });
 
-const TITLE = "Nitro Energy Drink";
-const DESCRIPTION =
-  "Nitro energy drink: zero sugar, high intensity, five flavours. Producing since 2002.";
-
+// The share image comes from app/opengraph-image.png (file convention).
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  metadataBase: SITE_URL,
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
     type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
   },
 };
 

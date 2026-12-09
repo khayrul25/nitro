@@ -11,6 +11,18 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "border border-white text-white hover:border-primary hover:text-primary",
 };
 
+/** The button look, for other elements such as a Next.js `<Link>`. */
+export function buttonClasses(
+  variant: ButtonVariant = "primary",
+  className?: string,
+): string {
+  return cn(
+    "inline-flex h-11 min-w-36 items-center justify-center px-7 text-base font-medium whitespace-nowrap transition-colors duration-200",
+    VARIANT_CLASSES[variant],
+    className,
+  );
+}
+
 interface ButtonLinkProps extends ComponentPropsWithoutRef<"a"> {
   variant?: ButtonVariant;
 }
@@ -21,14 +33,5 @@ export function ButtonLink({
   className,
   ...props
 }: ButtonLinkProps) {
-  return (
-    <a
-      className={cn(
-        "inline-flex h-11 min-w-36 items-center justify-center px-7 text-base font-medium whitespace-nowrap transition-colors duration-200",
-        VARIANT_CLASSES[variant],
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <a className={buttonClasses(variant, className)} {...props} />;
 }
