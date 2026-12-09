@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { CanSlot } from "@/components/can/CanSlot";
+import { AddOnCanClick } from "@/components/cart/AddOnCanClick";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
@@ -104,6 +105,8 @@ export function ProductCard({ product }: { product: Product }) {
 
         {/* Leaves room for the lower half of the floor shadow. */}
         <span aria-hidden="true" className="block pb-[11.3%]" />
+
+        <AddOnCanClick productId={id} />
       </div>
 
       <div data-reveal="40" className="mt-4 lg:mt-5">

@@ -37,7 +37,7 @@ pnpm dev        # http://localhost:3000
 
 `pnpm test:e2e` builds the app and runs the Playwright suite in `e2e/` against the production server. The first time, install a browser with `pnpm exec playwright install chromium`, or reuse an installed Chrome with `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e`.
 
-The suite checks that the travelling can lands within a pixel of every slot at four screen sizes and through window resizes, that the 3D roll runs, snapping and free scrolling, the nav links and active state, the mobile menu, reduced motion, the cart, the SEO files and the 404 page. Any console error fails a test.
+The suite checks that the travelling can lands within a pixel of every slot at four screen sizes and through window resizes, that the 3D roll runs, snapping and free scrolling, the nav links and active state, the mobile menu, reduced motion, the cart, the custom cursor, the SEO files and the 404 page. Any console error fails a test.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, build and the suite on every push to `main` and every pull request.
 
@@ -51,9 +51,10 @@ src/
     layout/            Navbar, HeaderShell, NavLinks, MobileMenu, Footer, Container
     sections/          Hero, About, Products, Marquee, Gallery
     can/               ScrollStage, TravellingCan, CanSlot
-    cart/              CartButton, CartDrawer, AddToCartButton
+    cart/              CartButton, CartDrawer, AddToCartButton, AddOnCanClick
     seo/               ProductJsonLd
-    ui/                ButtonLink, SocialLinks, ProductCard, Wordmark
+    ui/                ButtonLink, SocialLinks, ProductCard, Wordmark,
+                       CustomCursor
   hooks/               useSmoothScroll, useCanJourney, useSectionReveals,
                        useActiveSection, useScrolled
   lib/                 gsap (plugin registration), canRoll (WebGL), cartStore,
@@ -63,13 +64,14 @@ src/
 e2e/                   Playwright tests
 ```
 
-Sections are server components. Only the scroll stage, the header pieces (active link, frosted background, mobile menu) and the cart run on the client.
+Sections are server components. Only the scroll stage, the header pieces (active link, frosted background, mobile menu), the cart and the cursor run on the client.
 
 ## Beyond the design
 
 - **Brand band, gallery and footer.** These follow the shop and use the page's own artwork. The gallery tiles are plain data (`src/data/gallery.ts`), so campaign photography can replace them without layout changes. The footer is the Contact target. Its copyright year is a cached read, so the page stays fully prerendered. Below the shop the page scrolls freely; snapping applies only between the three designed sections.
 - **Navbar.** The link for the section on screen is highlighted (`aria-current`), and once the page scrolls a dark frosted layer fades in behind the bar so the links stay readable over any content.
 - **Demo cart.** A "+" beside each price adds a can. The navbar shows a count, a toast confirms each addition (also announced to screen readers), and the drawer edits quantities. It is built on a native modal `<dialog>`, which provides the focus trap, Escape and the inert page. The cart is a small `useSyncExternalStore` store saved in `localStorage` and synced across tabs. Checkout is intentionally disabled.
+- **Cursor.** With a mouse, a yellow dot follows the pointer and a ring trails it. The ring grows over links and buttons. Where an element sets `data-cursor`, the ring fills and names what a click does: "Scroll" over the hero, "Add" over each shop can (a click adds it; the "+" stays the keyboard and screen-reader control) and "Shop" over the gallery's cans. Touch screens and reduced motion keep the system cursor, and it also returns while the cart drawer is open, because a modal dialog sits above every z-index.
 - **SEO and sharing.** A share image rendered from the hero, Twitter card tags, a canonical URL, `sitemap.xml`, `robots.txt`, schema.org product data and a branded 404 page.
 
 ## How the animation works

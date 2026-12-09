@@ -62,6 +62,13 @@ function Tile({ tile }: { tile: GalleryTile }) {
               sizes={SIZES[layout]}
               className="absolute inset-x-0 top-[5%] mx-auto h-[80%] w-auto object-contain transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:-rotate-3"
             />
+            {/* The whole tile leads to the shop. */}
+            <a
+              href="#shop"
+              data-cursor="Shop"
+              aria-label={`Shop ${title}`}
+              className="absolute inset-0 z-10 rounded-[inherit]"
+            />
           </>
         )}
 

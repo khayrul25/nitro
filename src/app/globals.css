@@ -69,6 +69,29 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 3px;
   }
+
+  /* The custom cursor (CustomCursor.tsx) replaces the system one while it
+     runs. A modal dialog sits in the top layer, above the custom cursor, so
+     the system cursor comes back while one is open. */
+  html[data-custom-cursor],
+  html[data-custom-cursor] * {
+    cursor: none !important;
+  }
+
+  html[data-custom-cursor]:has(dialog:modal),
+  html[data-custom-cursor]:has(dialog:modal) * {
+    cursor: auto !important;
+  }
+
+  html[data-custom-cursor]:has(dialog:modal) a,
+  html[data-custom-cursor]:has(dialog:modal) button {
+    cursor: pointer !important;
+  }
+}
+
+/* Unlayered, so it beats the cursor's own `pointer-fine:block` utility. */
+html:has(dialog:modal) [data-cursor-root] {
+  display: none;
 }
 
 /* Page container: 1760px of content inside a 1920px frame, fluid gutters below. */

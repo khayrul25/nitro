@@ -24,7 +24,9 @@ export function Hero() {
       <Container className="flex flex-1 flex-col justify-center gap-10 py-10 sm:gap-14 lg:justify-normal lg:gap-0 lg:py-0">
         <div className="flex items-center lg:flex-1 lg:py-10">
           {/* The can is placed relative to the wordmark, so the two scale together. */}
-          <div className="relative mx-auto mb-[19%] w-full max-w-[calc((100svh-var(--navbar-height))*1.6)] lg:mb-0 lg:max-w-none">
+          <div
+            data-cursor="Scroll"
+            className="relative mx-auto mb-[19%] w-full max-w-[calc((100svh-var(--navbar-height))*1.6)] lg:mb-0 lg:max-w-none">
             <h1 id="hero-title" className="sr-only">
               Nitro Energy Drink
             </h1>
